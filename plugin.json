@@ -1,0 +1,11 @@
+{
+  "name": "Quick Share (Universal)",
+  "author": "you",
+  "flags": ["root"],
+  "api_version": 1,
+  "publish": {
+    "tags": ["quickshare", "share", "nearby-share", "file-transfer", "root"],
+    "description": "Google Quick Share in Game Mode: headless daemon with receive/send UI, Steam share-sheet integration, Wi-Fi Direct bandwidth upgrade, plus optional Packet desktop app. Generalized for any Linux handheld (Armada, SteamOS, Bazzite…).",
+    "image": "https://opengraph.githubassets.com/1/HHHHanasak1/decky-quickshare"
+  }
+}

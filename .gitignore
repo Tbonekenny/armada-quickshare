@@ -1,0 +1,11 @@
+# Dependencies & build caches (regenerable — see README "Building" / clean.sh)
+node_modules/
+daemon/target/
+daemon/vendor/
+__pycache__/
+*.pyc
+*.log
+
+# dist/ (frontend build output) and bin/ (qsd daemon binaries) are the deploy
+# artifacts shipped inside the release zip, so they are tracked. Rebuild dist/
+# with `pnpm run build` and bin/ with `./daemon/build.sh` when src/ or daemon/ change.
