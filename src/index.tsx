@@ -30,8 +30,6 @@ const clearFinished = callable<[], { ok: boolean }>("clear_finished");
 const startDaemon = callable<[], { ok: boolean; error?: string }>("start_daemon");
 const stopDaemon = callable<[], { ok: boolean }>("stop_daemon");
 const restartDaemon = callable<[], { ok: boolean }>("restart_daemon");
-const getLog = callable<[number], string[]>("get_log");
-const wifiDirectTest = callable<[], any>("wifi_direct_test");
 
 /* ---------- shared store (events arrive while the panel is closed too) ---------- */
 
@@ -141,8 +139,8 @@ let picked: string[] = [];
 function Content() {
   const s = useStore();
   const [files, setFiles] = useState<string[]>(picked);
-  const [log, setLog] = useState<string[] | null>(null);
   const [name, setName] = useState<string | null>(null);
+  const [dir, setDir] = useState<string | null>(null);
   useEffect(() => { picked = files; }, [files]);
   if (!s) return <PanelSection><PanelSectionRow>Loading…</PanelSectionRow></PanelSection>;
   const cfg = s.settings;
@@ -242,31 +240,21 @@ function Content() {
           <ToggleField label="Wi-Fi Direct bandwidth upgrade" description="Host a DIRECT-xx group on a second interface when devices aren't on the same Wi-Fi" checked={cfg.wifi_direct}
             onChange={async v => { await setSettings({ wifi_direct: v }); refresh(); }} />
         </PanelSectionRow>
-        <PanelSectionRow><Field label="Save location" description={cfg.download_dir} /></PanelSectionRow>
         <PanelSectionRow>
-          <ButtonItem layout="below" onClick={async () => {
-            try {
-              const r = await wifiDirectTest();
-              if (r && r.ok === false) {
-                // backend returns the full traceback; show the meaningful lines (skip "  File …" frames)
-                const lines = String(r.error || "unknown error").trim().split("\n")
-                  .filter((l: string) => l && !/^\s/.test(l) && !/^Traceback/.test(l));
-                toaster.toast({ title: "Wi-Fi Direct test failed", body: lines.slice(-4).join("\n"), duration: 15000, critical: true });
-              } else {
-                toaster.toast({ title: "Wi-Fi Direct test", body: `Group "${r.ssid}" (key ${r.password}) up for 60 s on ${r.iface} @ ${r.frequency} MHz — join it from your phone to verify`, duration: 12000 });
-              }
-            } catch (e) { toaster.toast({ title: "Wi-Fi Direct test", body: String(e) }); }
-          }}>Test Wi-Fi Direct group (60 s)</ButtonItem>
+          <TextField label="Save location" value={dir ?? cfg.download_dir} onChange={e => setDir(e.target.value)} />
         </PanelSectionRow>
-        <PanelSectionRow>
-          <ButtonItem layout="below" onClick={async () => setLog(log ? null : await getLog(30))}>{log ? "Hide log" : "Show log"}</ButtonItem>
-        </PanelSectionRow>
-        {log && (
+        {dir !== null && dir.trim() && dir.trim() !== cfg.download_dir && (
           <PanelSectionRow>
-            <div style={{ fontSize: 10, whiteSpace: "pre-wrap", wordBreak: "break-all", opacity: 0.8 }}>{log.join("\n")}</div>
+            <ButtonItem layout="below" onClick={async () => {
+              let d = dir.trim();
+              if (d.startsWith("~")) d = (s.user_home || "") + d.slice(1);
+              await setSettings({ download_dir: d });
+              setDir(null);
+              refresh();
+            }}>Save location (restarts service)</ButtonItem>
           </PanelSectionRow>
         )}
-        {log && <PanelSectionRow><ButtonItem layout="below" onClick={async () => { await restartDaemon(); refresh(); }}>Restart service</ButtonItem></PanelSectionRow>}
+        <PanelSectionRow><ButtonItem layout="below" onClick={async () => { await restartDaemon(); refresh(); }}>Restart service</ButtonItem></PanelSectionRow>
       </PanelSection>
     </>
   );

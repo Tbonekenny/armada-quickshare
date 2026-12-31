@@ -21,7 +21,7 @@ Works on Armada OS (Fedora bootc, `/var/home/<user>`), SteamOS, Bazzite and frie
 - **Wi-Fi Direct bandwidth upgrade**: when sender and receiver are not on the same
   Wi-Fi, transfers upgrade from Bluetooth to a temporary DIRECT-xx group hosted on a
   *second* wireless interface, so the handheld's own Wi-Fi connection is never
-  interrupted. A "Test Wi-Fi Direct group" button brings it up for 60 s on demand.
+  interrupted.
 - Consent, PIN and progress shown in the Quick Access menu and toasts; incoming
   transfers can be auto-accepted.
 - Daemon auto-restarts if it ever dies; Deep Idle (screen off) integration.
@@ -161,9 +161,9 @@ pnpm install && pnpm run build   # frontend (~2 s)
 
 - **`qsd binary missing`** — run `./daemon/build.sh` (it must copy into `bin/`).
 - **No endpoints found** — Bluetooth must be on (BLE discovery); both devices on
-  the same Wi-Fi for LAN transfers; check `Show log` in Settings.
-- **Wi-Fi Direct test fails** — the toast now shows the failing step and its
-  error (the full traceback goes to the Decky plugin log). Common causes:
+  the same Wi-Fi for LAN transfers; check the Decky plugin log.
+- **Wi-Fi Direct upgrade fails** — the failing step and its error go to the
+  Decky plugin log (full traceback via `decky.logger.exception`). Common causes:
   - `wpa_supplicant is not installed` — install it (dnf/apt/pacman);
   - `p2p_group_add failed on every channel variant` — the phy can't run STA +
     GO together; `iw list` combinations (above) tell you what it supports;
@@ -176,6 +176,13 @@ pnpm install && pnpm run build   # frontend (~2 s)
 
 ## Changelog
 
+- **v1.1.5** — Settings panel slimmed down: the save location is now editable
+  right in the panel (a leading `~` expands to the user's home, and changing it
+  restarts the service so `qsd` picks up the new `QSD_DOWNLOAD`); the in-panel
+  "Show log" view is gone — the Decky plugin log has everything; the "Test
+  Wi-Fi Direct group" button was removed from the UI (the `wifi_direct_test()`
+  backend callable remains for debugging via the API console); and "Restart
+  service" is now always visible.
 - **v1.1.4** — Wi-Fi Direct bring-up fix on Qualcomm (ath12k): `iw`'s plain
   `type ap` keyword maps to `NL80211_IFTYPE_UNSPECIFIED` and returns rc 2
   *without creating a vif* (it only prints the hostapd hint), so the P2P vif

@@ -335,8 +335,6 @@ const clearFinished = callable("clear_finished");
 const startDaemon = callable("start_daemon");
 const stopDaemon = callable("stop_daemon");
 const restartDaemon = callable("restart_daemon");
-const getLog = callable("get_log");
-const wifiDirectTest = callable("wifi_direct_test");
 /* ---------- shared store (events arrive while the panel is closed too) ---------- */
 let state = null;
 const listeners = new Set();
@@ -432,8 +430,8 @@ let picked = [];
 function Content() {
     const s = useStore();
     const [files, setFiles] = SP_REACT.useState(picked);
-    const [log, setLog] = SP_REACT.useState(null);
     const [name, setName] = SP_REACT.useState(null);
+    const [dir, setDir] = SP_REACT.useState(null);
     SP_REACT.useEffect(() => { picked = files; }, [files]);
     if (!s)
         return window.SP_REACT.createElement(DFL.PanelSection, null,
@@ -503,30 +501,17 @@ function Content() {
             window.SP_REACT.createElement(DFL.PanelSectionRow, null,
                 window.SP_REACT.createElement(DFL.ToggleField, { label: "Wi-Fi Direct bandwidth upgrade", description: "Host a DIRECT-xx group on a second interface when devices aren't on the same Wi-Fi", checked: cfg.wifi_direct, onChange: async (v) => { await setSettings({ wifi_direct: v }); refresh(); } })),
             window.SP_REACT.createElement(DFL.PanelSectionRow, null,
-                window.SP_REACT.createElement(DFL.Field, { label: "Save location", description: cfg.download_dir })),
-            window.SP_REACT.createElement(DFL.PanelSectionRow, null,
+                window.SP_REACT.createElement(DFL.TextField, { label: "Save location", value: dir ?? cfg.download_dir, onChange: e => setDir(e.target.value) })),
+            dir !== null && dir.trim() && dir.trim() !== cfg.download_dir && (window.SP_REACT.createElement(DFL.PanelSectionRow, null,
                 window.SP_REACT.createElement(DFL.ButtonItem, { layout: "below", onClick: async () => {
-                        try {
-                            const r = await wifiDirectTest();
-                            if (r && r.ok === false) {
-                                // backend returns the full traceback; show the meaningful lines (skip "  File …" frames)
-                                const lines = String(r.error || "unknown error").trim().split("\n")
-                                    .filter((l) => l && !/^\s/.test(l) && !/^Traceback/.test(l));
-                                toaster.toast({ title: "Wi-Fi Direct test failed", body: lines.slice(-4).join("\n"), duration: 15000, critical: true });
-                            }
-                            else {
-                                toaster.toast({ title: "Wi-Fi Direct test", body: `Group "${r.ssid}" (key ${r.password}) up for 60 s on ${r.iface} @ ${r.frequency} MHz — join it from your phone to verify`, duration: 12000 });
-                            }
-                        }
-                        catch (e) {
-                            toaster.toast({ title: "Wi-Fi Direct test", body: String(e) });
-                        }
-                    } }, "Test Wi-Fi Direct group (60 s)")),
+                        let d = dir.trim();
+                        if (d.startsWith("~"))
+                            d = (s.user_home || "") + d.slice(1);
+                        await setSettings({ download_dir: d });
+                        setDir(null);
+                        refresh();
+                    } }, "Save location (restarts service)"))),
             window.SP_REACT.createElement(DFL.PanelSectionRow, null,
-                window.SP_REACT.createElement(DFL.ButtonItem, { layout: "below", onClick: async () => setLog(log ? null : await getLog(30)) }, log ? "Hide log" : "Show log")),
-            log && (window.SP_REACT.createElement(DFL.PanelSectionRow, null,
-                window.SP_REACT.createElement("div", { style: { fontSize: 10, whiteSpace: "pre-wrap", wordBreak: "break-all", opacity: 0.8 } }, log.join("\n")))),
-            log && window.SP_REACT.createElement(DFL.PanelSectionRow, null,
                 window.SP_REACT.createElement(DFL.ButtonItem, { layout: "below", onClick: async () => { await restartDaemon(); refresh(); } }, "Restart service")))));
 }
 // Deep Idle (screen off + music) asks background work to stop: the daemon is stopped only if it is running, and started

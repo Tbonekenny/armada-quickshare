@@ -231,10 +231,11 @@ grep '"version"' quickshare-universal/package.json      # must equal the release
   succeeds but `ip link set up` returns EBUSY ×10; `__ap` add succeeds and links
   up; `wpa_cli status` returns `wpa_state=COMPLETED`; expect creds
   `{iface: p2p-qsp2p0-0, ssid: DIRECT-99, password: …, frequency: 2437}`.
-- **On-device:** the **"Test Wi-Fi Direct group"** button (Settings) brings the
-  group up for 60 s and returns `{ok, ssid, password, frequency, gateway, iface}`
-  or `{ok:false, error:<full traceback>}`. The traceback also goes to the Decky
-  plugin log via `decky.logger.exception`. `wifi_direct_test()` never raises.
+- **On-device:** `wifi_direct_test()` (backend callable — the Settings panel no
+  longer ships a test button) brings the group up for 60 s and returns
+  `{ok, ssid, password, frequency, gateway, iface}` or `{ok:false, error:<full
+  traceback>}`. The traceback also goes to the Decky plugin log via
+  `decky.logger.exception`. `wifi_direct_test()` never raises.
 
 ---
 
@@ -279,7 +280,7 @@ grep '"version"' quickshare-universal/package.json      # must equal the release
 | Clean artifacts | `./clean.sh` (keeps `dist/` and `bin/`) |
 | Check backend | `python3 -m py_compile main.py p2p.py` |
 | Check frontend | `node --check dist/index.js` |
-| Debug Wi-Fi Direct | press **Test Wi-Fi Direct group**, read the Decky plugin log |
+| Debug Wi-Fi Direct | call `wifi_direct_test()` from the API console, read the Decky plugin log |
 
 ---
 
