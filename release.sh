@@ -88,7 +88,7 @@ fi
 if [ -n "${GITHUB_OWNER:-}" ] && [ -n "${GITHUB_REPO:-}" ]; then
   OWNER_REPO="${GITHUB_OWNER}/${GITHUB_REPO}"
 else
-  OWNER_REPO="$(git remote get-url origin | sed -E 's#\.git$##' | awk -F/ '{print $(NF-1) "/" $NF}')"
+  OWNER_REPO="$(git remote get-url origin | sed -E 's#\.git$##; s#^git@github.com:##; s#^https://github.com/##' | awk -F/ '{print $(NF-1) "/" $NF}')"
 fi
 echo "==> repo: $OWNER_REPO"
 
