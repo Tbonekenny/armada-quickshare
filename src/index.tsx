@@ -63,19 +63,19 @@ function onEvent(ev: any) {
       toasted.add(key);
       const m: Meta = ev.meta || {};
       toaster.toast({
-        title: `Quick Share · ${m.from || "nearby device"}`,
+        title: `Armada QuickShare · ${m.from || "nearby device"}`,
         body: `${describe(m) || "wants to send content"}${m.pin ? ` (PIN ${m.pin})` : ""} — open the Quick Access menu to accept`,
         duration: 8000, critical: true,
         onClick: () => Navigation.OpenQuickAccessMenu(),
       });
     } else if (ev.state === "Finished" && !toasted.has(key)) {
       toasted.add(key);
-      toaster.toast({ title: "Quick Share · Received", body: describe(ev.meta) + (ev.meta?.destination ? ` → ${ev.meta.destination}` : ""), duration: 5000 });
+      toaster.toast({ title: "Armada QuickShare · Received", body: describe(ev.meta) + (ev.meta?.destination ? ` → ${ev.meta.destination}` : ""), duration: 5000 });
     }
   }
   if (ev?.ev === "transfer" && ev.kind === "out" && FINAL.has(ev.state) && !toasted.has(ev.id + ":" + ev.state)) {
     toasted.add(ev.id + ":" + ev.state);
-    toaster.toast({ title: "Quick Share", body: `Send ${label(ev.state).toLowerCase()}: ${describe(ev.meta)}`, duration: 4000 });
+    toaster.toast({ title: "Armada QuickShare", body: `Send ${label(ev.state).toLowerCase()}: ${describe(ev.meta)}`, duration: 4000 });
   }
   refresh();
 }
@@ -156,7 +156,7 @@ function Content() {
   };
   const send = async (ep: Endpoint) => {
     const r = await sendFiles(ep.id, files);
-    if (!r.ok) toaster.toast({ title: "Quick Share", body: r.error || "Send failed" });
+    if (!r.ok) toaster.toast({ title: "Armada QuickShare", body: r.error || "Send failed" });
     else setFiles([]);
   };
 
@@ -168,7 +168,7 @@ function Content() {
         </PanelSection>
       )}
 
-      <PanelSection title="Quick Share">
+      <PanelSection title="Armada QuickShare">
         {!s.has_binary && <PanelSectionRow><Field label="qsd binary missing" description="Plugin install is incomplete — run daemon/build.sh and re-copy the plugin" /></PanelSectionRow>}
         <PanelSectionRow>
           <ToggleField label="Service" description={s.running ? (s.ready ? `Running · ${s.ready.name}` : "Starting…") : "Stopped"}
@@ -282,8 +282,8 @@ export default definePlugin(() => {
   refresh();
   installShareSheet();
   return {
-    name: "Quick Share",
-    titleView: <div className={staticClasses.Title}>Quick Share</div>,
+    name: "Armada QuickShare",
+    titleView: <div className={staticClasses.Title}>Armada QuickShare</div>,
     content: <Content />,
     icon: <FaShareAlt />,
     onDismount() { removeEventListener("qs_event", handler); window.removeEventListener("deepidle", onDeepIdle as any); uninstallShareSheet(); },

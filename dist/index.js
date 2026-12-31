@@ -1,4 +1,4 @@
-const manifest = {"name":"Quick Share (Universal)"};
+const manifest = {"name":"Armada QuickShare"};
 const API_VERSION = 3;
 const internalAPIConnection = window.__DECKY_SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED_deckyLoaderAPIInit;
 if (!internalAPIConnection) {
@@ -373,7 +373,7 @@ function onEvent(ev) {
             toasted.add(key);
             const m = ev.meta || {};
             toaster.toast({
-                title: `Quick Share · ${m.from || "nearby device"}`,
+                title: `Armada QuickShare · ${m.from || "nearby device"}`,
                 body: `${describe(m) || "wants to send content"}${m.pin ? ` (PIN ${m.pin})` : ""} — open the Quick Access menu to accept`,
                 duration: 8000, critical: true,
                 onClick: () => DFL.Navigation.OpenQuickAccessMenu(),
@@ -381,12 +381,12 @@ function onEvent(ev) {
         }
         else if (ev.state === "Finished" && !toasted.has(key)) {
             toasted.add(key);
-            toaster.toast({ title: "Quick Share · Received", body: describe(ev.meta) + (ev.meta?.destination ? ` → ${ev.meta.destination}` : ""), duration: 5000 });
+            toaster.toast({ title: "Armada QuickShare · Received", body: describe(ev.meta) + (ev.meta?.destination ? ` → ${ev.meta.destination}` : ""), duration: 5000 });
         }
     }
     if (ev?.ev === "transfer" && ev.kind === "out" && FINAL.has(ev.state) && !toasted.has(ev.id + ":" + ev.state)) {
         toasted.add(ev.id + ":" + ev.state);
-        toaster.toast({ title: "Quick Share", body: `Send ${label(ev.state).toLowerCase()}: ${describe(ev.meta)}`, duration: 4000 });
+        toaster.toast({ title: "Armada QuickShare", body: `Send ${label(ev.state).toLowerCase()}: ${describe(ev.meta)}`, duration: 4000 });
     }
     refresh();
 }
@@ -451,13 +451,13 @@ function Content() {
     const send = async (ep) => {
         const r = await sendFiles(ep.id, files);
         if (!r.ok)
-            toaster.toast({ title: "Quick Share", body: r.error || "Send failed" });
+            toaster.toast({ title: "Armada QuickShare", body: r.error || "Send failed" });
         else
             setFiles([]);
     };
     return (window.SP_REACT.createElement(window.SP_REACT.Fragment, null,
         pending.length > 0 && (window.SP_REACT.createElement(DFL.PanelSection, { title: "Incoming requests" }, pending.map(t => window.SP_REACT.createElement(TransferRow, { key: t.id, t: t })))),
-        window.SP_REACT.createElement(DFL.PanelSection, { title: "Quick Share" },
+        window.SP_REACT.createElement(DFL.PanelSection, { title: "Armada QuickShare" },
             !s.has_binary && window.SP_REACT.createElement(DFL.PanelSectionRow, null,
                 window.SP_REACT.createElement(DFL.Field, { label: "qsd binary missing", description: "Plugin install is incomplete \u2014 run daemon/build.sh and re-copy the plugin" })),
             window.SP_REACT.createElement(DFL.PanelSectionRow, null,
@@ -545,8 +545,8 @@ var index = definePlugin(() => {
     refresh();
     installShareSheet();
     return {
-        name: "Quick Share",
-        titleView: window.SP_REACT.createElement("div", { className: DFL.staticClasses.Title }, "Quick Share"),
+        name: "Armada QuickShare",
+        titleView: window.SP_REACT.createElement("div", { className: DFL.staticClasses.Title }, "Armada QuickShare"),
         content: window.SP_REACT.createElement(Content, null),
         icon: window.SP_REACT.createElement(FaShareAlt, null),
         onDismount() { removeEventListener("qs_event", handler); window.removeEventListener("deepidle", onDeepIdle); uninstallShareSheet(); },

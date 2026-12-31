@@ -1,4 +1,4 @@
-# Quick Share (Universal) — Decky plugin
+# Armada QuickShare — Decky plugin
 
 Google Quick Share for Linux gaming handhelds, generalized from
 **[HHHHanasak1/decky-quickshare](https://github.com/HHHHanasak1/decky-quickshare)**:
@@ -176,6 +176,11 @@ pnpm install && pnpm run build   # frontend (~2 s)
 
 ## Changelog
 
+- **v1.1.6** — Renamed the plugin to **Armada QuickShare** to match the
+  armada-quickshare repo and artifact naming: plugin.json name (Decky's
+  install/settings identity), panel section title, toasts, and the README
+  title. Phone-side "Quick Share" references (the Android/Windows app and its
+  settings) are unchanged — that's Google's branding.
 - **v1.1.5** — Settings panel slimmed down: the save location is now editable
   right in the panel (a leading `~` expands to the user's home, and changing it
   restarts the service so `qsd` picks up the new `QSD_DOWNLOAD`); the in-panel

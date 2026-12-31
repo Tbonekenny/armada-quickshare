@@ -1,6 +1,6 @@
 {
   "name": "armada-quickshare",
-  "version": "1.1.5",
+  "version": "1.1.6",
   "description": "Decky plugin: universal Quick Share — headless rqs_lib daemon + Steam share-sheet hook + optional Packet flatpak",
   "type": "module",
   "scripts": {
