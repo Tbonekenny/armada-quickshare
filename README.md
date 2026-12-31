@@ -108,8 +108,8 @@ sudo apt install gcc-aarch64-linux-gnu   # or the distro equivalent
 Zip layout (one top-level folder):
 
 ```
-quickshare-universal-v<version>.zip
-└── quickshare-universal/
+armada-quickshare-v<version>.zip
+└── armada-quickshare/
     ├── plugin.json
     ├── package.json
     ├── main.py

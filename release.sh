@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
-# Cut a GitHub release for quickshare-universal, end to end.
+# Cut a GitHub release for armada-quickshare, end to end.
 #
 # Usage:
-#   ./release.sh v1.2.0                  # uses the newest quickshare-universal-v*.zip nearby
+#   ./release.sh v1.2.0                  # uses the newest armada-quickshare-v*.zip nearby
 #   ./release.sh v1.2.0 path/to/build.zip
+#
+# Each release gets two assets: the versioned zip and a fixed-name copy
+# (armada-quickshare-latest.zip), so the "latest" download URL never changes.
 #
 # Steps:
 #   1. copy the build zip into releases/
@@ -32,22 +35,22 @@ fi
 # --- locate the build zip -----------------------------------------------------
 if [ -z "$ZIP_IN" ]; then
   for cand in \
-    "$REPO_DIR/quickshare-universal-${VERSION}.zip" \
-    "$REPO_DIR/../quickshare-universal-${VERSION}.zip"
+    "$REPO_DIR/armada-quickshare-${VERSION}.zip" \
+    "$REPO_DIR/../armada-quickshare-${VERSION}.zip"
   do
     if [ -f "$cand" ]; then ZIP_IN="$cand"; break; fi
   done
 fi
 if [ -z "$ZIP_IN" ]; then
-  # newest quickshare-universal build zip in the repo or its parent
-  ZIP_IN="$(ls -t "$REPO_DIR"/../quickshare-universal-v*.zip "$REPO_DIR"/quickshare-universal-v*.zip 2>/dev/null | head -n1 || true)"
+  # newest armada-quickshare build zip in the repo or its parent
+  ZIP_IN="$(ls -t "$REPO_DIR"/../armada-quickshare-v*.zip "$REPO_DIR"/armada-quickshare-v*.zip 2>/dev/null | head -n1 || true)"
 fi
 if [ -z "$ZIP_IN" ] || [ ! -f "$ZIP_IN" ]; then
   echo "error: no build zip found for ${VERSION}" >&2
   exit 1
 fi
 
-ZIP_NAME="quickshare-universal-${VERSION}.zip"
+ZIP_NAME="armada-quickshare-${VERSION}.zip"
 SRC="$(realpath "$ZIP_IN")"
 DST="$REPO_DIR/releases/$ZIP_NAME"
 mkdir -p "$REPO_DIR/releases"
@@ -141,6 +144,20 @@ fi
 
 DL_URL="$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).browser_download_url)' "$TMP")"
 
+# --- fixed-name "latest" copy: same zip under a constant asset name, so
+#     .../releases/latest/download/armada-quickshare-latest.zip never changes
+LATEST_NAME="armada-quickshare-latest.zip"
+HTTP="$(curl -s -o "$TMP" -w '%{http_code}' -X POST "${UPLOAD_URL}?name=${LATEST_NAME}&label=Latest" \
+  -H "Authorization: Bearer ${TOKEN}" \
+  -H "Content-Type: application/zip" \
+  --data-binary @"$DST")"
+if [ "$HTTP" != "201" ]; then
+  echo "error: latest-copy upload failed (HTTP ${HTTP}):" >&2
+  cat "$TMP" >&2
+  exit 1
+fi
+
 echo
 echo "==> release: https://github.com/${OWNER_REPO}/releases/tag/${VERSION}"
 echo "==> asset:   $DL_URL"
+echo "==> stable:  https://github.com/${OWNER_REPO}/releases/latest/download/${LATEST_NAME}"

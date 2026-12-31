@@ -1,7 +1,7 @@
-# agents.md — quickshare-universal maintenance guide
+# agents.md — armada-quickshare maintenance guide
 
 > Working guide for AI coding agents (and human maintainers) of the
-> **quickshare-universal** Decky plugin. Read this before changing anything: it
+> **armada-quickshare** Decky plugin. Read this before changing anything: it
 > captures the architecture, the build/release workflow, the hard-won Wi-Fi
 > Direct internals, and the conventions that keep releases consistent.
 > User-facing docs live in `README.md`; this file is the *engineering* companion.
@@ -10,7 +10,7 @@
 
 ## 1. What this is
 
-**quickshare-universal** brings Google Quick Share (Nearby Share) to Linux
+**armada-quickshare** brings Google Quick Share (Nearby Share) to Linux
 gaming handhelds in Game Mode, with no game interrupted. Three moving parts:
 
 | Part     | Tech                        | Role |
@@ -32,7 +32,7 @@ Upstream references: [HHHHanasak1/decky-quickshare](https://github.com/HHHHanasa
 ## 2. Repository layout
 
 ```
-quickshare-universal/
+armada-quickshare/
 ├── plugin.json            Decky manifest (flags:["root"], api_version:1, publish metadata)
 ├── package.json           npm manifest — "version" is THE release number (bump per release)
 ├── tsconfig.json          TS config (moduleResolution:bundler, skipLibCheck, strict)
@@ -189,10 +189,10 @@ aarch64, producing `bin/qsd-x86_64` and `bin/qsd-aarch64`. `clean.sh` removes
 
 ### Release zip
 Build with Python's `zipfile` (no `zip` binary). One top-level folder
-`quickshare-universal/` (matches the v1.0.0 zip):
+`armada-quickshare/`:
 ```python
 import os, zipfile
-SRC = "quickshare-universal"; OUT = "quickshare-universal-v<ver>.zip"; TOP = "quickshare-universal"
+SRC = "armada-quickshare"; OUT = "armada-quickshare-v<ver>.zip"; TOP = "armada-quickshare"
 SKIP_DIRS = {"node_modules", "__pycache__", "target", "vendor", ".git"}
 files = []
 for root, dirs, names in os.walk(SRC):
@@ -213,9 +213,9 @@ Expect ~25 files, ~5.3 MB. `dist/` and `bin/` are included (they're tracked).
 ```sh
 rm -rf /tmp/zipcheck && mkdir /tmp/zipcheck && cd /tmp/zipcheck
 python3 -c "import zipfile; zipfile.ZipFile('<zip>').extractall('.')"
-python3 -m py_compile quickshare-universal/main.py quickshare-universal/p2p.py
-node --check quickshare-universal/dist/index.js
-grep '"version"' quickshare-universal/package.json      # must equal the release
+python3 -m py_compile armada-quickshare/main.py armada-quickshare/p2p.py
+node --check armada-quickshare/dist/index.js
+grep '"version"' armada-quickshare/package.json      # must equal the release
 # confirm a single top-level folder, and no __pycache__/*.pyc in the namelist
 ```
 
@@ -261,7 +261,7 @@ grep '"version"' quickshare-universal/package.json      # must equal the release
 
 - **Verified on:** AYN Thor — Qualcomm ath12k, Armada OS (Fedora bootc), user
   `armada`, home `/var/home/armada`, plugin at
-  `/var/home/armada/homebrew/plugins/quickshare-universal/`. Base iface `wlp1s0`
+  `/var/home/armada/homebrew/plugins/armada-quickshare/`. Base iface `wlp1s0`
   on `phy0`. Wi-Fi Direct verified: 200 MB in <1 min (vs 15+ min over Bluetooth).
 - **Reference pattern** (Intel BE201 / iwd): managed vif + wpa_supplicant +
   `p2p_group_add` autonomous GO. The ath12k path reuses the same architecture but
