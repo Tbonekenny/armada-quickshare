@@ -70,7 +70,7 @@ if git rev-parse -q --verify "refs/tags/${VERSION}" >/dev/null; then
   echo "error: tag ${VERSION} already exists" >&2
   exit 1
 fi
-git tag -a "$VERSION" -m "QuickShare Universal ${VERSION}"
+git tag -a "$VERSION" -m "Armada QuickShare ${VERSION}"
 echo "==> tagged ${VERSION}"
 
 git push origin main
@@ -110,7 +110,7 @@ BODY="${NOTES}
 
 **Install:** download the zip below, unzip it into ~/homebrew/plugins/ so that plugin.json sits at the top of the plugin folder, then restart Decky."
 
-PAYLOAD="$(node -e 'const [tag,name,body]=process.argv.slice(1);process.stdout.write(JSON.stringify({tag_name:tag,name,body}))' "$VERSION" "QuickShare Universal ${VERSION}" "$BODY")"
+PAYLOAD="$(node -e 'const [tag,name,body]=process.argv.slice(1);process.stdout.write(JSON.stringify({tag_name:tag,name,body}))' "$VERSION" "Armada QuickShare ${VERSION}" "$BODY")"
 
 # --- create the release ----------------------------------------------------------
 TMP="$(mktemp)"
