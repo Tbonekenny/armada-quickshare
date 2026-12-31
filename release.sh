@@ -124,7 +124,7 @@ if [ "$HTTP" != "201" ]; then
 fi
 
 read -r RID UPLOAD_URL <<EOF
-$(node -e 'const r=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));console.log(r.id+"\n"+r.upload_url.replace("{?name,label}",""))' "$TMP")
+$(node -e 'const r=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));console.log(r.id+" "+r.upload_url.replace("{?name,label}",""))' "$TMP")
 EOF
 echo "==> release id: $RID"
 
